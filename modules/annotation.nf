@@ -15,7 +15,7 @@ process annotation_snps {
   // - annot.table.tsv: A tab-separated values (TSV) file containing the annotation table.
   // - snpEff.ann.vcf: The annotated VCF file.
 
-  tag '8a'
+  tag params.sampleid
   publishDir params.outDir + "/annotation", mode: 'copy'
 
   input:
@@ -43,7 +43,7 @@ process annotation_snps {
 process annotation_indels {
   // This process is similar to the previous one but specifically for indels
 
-  tag '8b'
+  tag params.sampleid
   publishDir params.outDir + "/annotation", mode: 'copy'
 
   input:
@@ -85,7 +85,7 @@ process annotation_bcftools {
   // - annot.table.tsv: A tab-separated values (TSV) file containing the annotation table.
   // - snpEff.ann.vcf: The annotated VCF file.
 
-  tag '8'
+  tag params.sampleid
   publishDir params.outDir + "/annotation", mode: 'copy'
   publishDir params.outDir + '/QC', mode: 'copy', pattern: "${params.sampleid}.snpEff.csv"
 
@@ -97,15 +97,15 @@ process annotation_bcftools {
   // path "${params.sampleid}.summary.html"
   // path "${params.sampleid}.snpEff.genes.txt"
   path "${params.sampleid}.bcftools.annot.tsv"
-  path "${params.sampleid}.bcftools.vcf"
+  path "${params.sampleid}.bcftools.annot.vcf"
 
   script:
   """
       snpEff ann -v -noShiftHgvs -ud 0 -s -hgvs1LetterAa \
       ${params.sampleid}.summary.html pfalciparum.68 \
-      -csvStats ${params.sampleid}.snpEff.csv ${vcf} > ${params.sampleid}.bcftools.vcf
+      -csvStats ${params.sampleid}.snpEff.csv ${vcf} > ${params.sampleid}.bcftools.annot.vcf
 
-      ${params.vcf2table} ${params.sampleid}.bcftools.vcf \
+      ${params.vcf2table} ${params.sampleid}.bcftools.annot.vcf \
       --sample ${params.sampleid} -ad -e -o ${params.sampleid}.bcftools.annot.tsv
     """
 }
@@ -126,8 +126,10 @@ process annotation_lofreq {
   // - genes.txt: A text file containing gene information.
   // - annot.table.tsv: A tab-separated values (TSV) file containing the annotation table.
   // - snpEff.ann.vcf: The annotated VCF file.
+  //      # ${params.vcf2table} ${params.sampleid}.lofreq.annot.vcf  --sample ${params.sampleid} -ad -e -o ${params.sampleid}.lofreq.annot.tsv
 
-  tag '8'
+
+  tag params.sampleid
   publishDir params.outDir + "/annotation", mode: 'copy'
   publishDir params.outDir + '/QC', mode: 'copy', pattern: "${params.sampleid}.snpEff.csv"
 
@@ -138,16 +140,12 @@ process annotation_lofreq {
   // path "${params.sampleid}.lofreq.csv"
   // path "${params.sampleid}.lofreq.summary.html"
   // path "${params.sampleid}.lofreq.genes.txt"
-  path "${params.sampleid}.lofreq.annot.tsv"
-  path "${params.sampleid}.lofreq.vcf"
+  // path "${params.sampleid}.lofreq.annot.tsv"
+  path "${params.sampleid}.lofreq.annot.vcf"
 
   script:
   """
-      snpEff ann -v -noShiftHgvs -ud 0 -hgvs1LetterAa \
-      -s ${params.sampleid}.lofreq.summary.html pfalciparum.68 \
-      -csvStats ${params.sampleid}.lofreq.csv ${vcf} > ${params.sampleid}.lofreq.vcf
+      snpEff ann -v -noShiftHgvs -ud 0 -hgvs1LetterAa -s ${params.sampleid}.lofreq.summary.html pfalciparum.68 -csvStats ${params.sampleid}.lofreq.csv ${vcf} > ${params.sampleid}.lofreq.annot.vcf
 
-      ${params.vcf2table} ${params.sampleid}.lofreq.vcf \
-      --sample ${params.sampleid} -ad -e -o ${params.sampleid}.lofreq.annot.tsv
-    """
+  """
 }

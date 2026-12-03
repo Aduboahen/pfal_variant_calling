@@ -2,7 +2,7 @@ process mapping {
     // map reads to reference and output sorted bam files
     // for wgs
 
-    tag '2'
+    tag params.sampleid
     publishDir params.outDir + '/mapping', mode: 'copy'
 
     input:
@@ -36,7 +36,7 @@ process mapping_ampseq {
     // map reads to reference and output sorted bam files
     // for ampseq
 
-    tag '2'
+    tag params.sampleid
     publishDir params.outDir + '/mapping', mode: 'copy'
 
     input:
@@ -51,10 +51,9 @@ process mapping_ampseq {
     script:
       def (read1, read2) = reads
       """
-        bwa mem -t ${params.threads} ${params.reference} ${read1} ${read2} | samtools sort -T temp -O bam -o ${params.sampleid}.bam
+        bwa mem -t ${params.threads} ${params.reference} ${read1} ${read2} | samtools sort -T temp -O bam -o ${params.sampleid}.full.bam
 
-      # samtools view -L ${params.bedfile} ${params.sampleid}.full.bam #-o ${params.sampleid}.bam
-
+        samtools view -L ${params.bedfile} ${params.sampleid}.full.bam -o ${params.sampleid}.bam
 
         samtools index ${params.sampleid}.bam > ${params.sampleid}.bam.bai
 

@@ -1,7 +1,7 @@
 process clean_reads {
     // Clean reads (adapter and read length filter) with fastp
     
-    tag '1'
+    tag params.sampleid
     publishDir params.outDir + '/QC', mode: 'copy'
     
     input:

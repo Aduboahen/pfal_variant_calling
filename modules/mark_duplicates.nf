@@ -1,7 +1,7 @@
 process mark_duplicates {
 // mark duplicate sequences with picard
 
-    tag '3'
+    tag params.sampleid
     publishDir params.outDir + "/mapping", mode: 'copy'
 
     input:

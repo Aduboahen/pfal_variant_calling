@@ -1,7 +1,7 @@
 process filter {
   // based on params.depth, quality, mapping quality and variant threshold
 
-  tag '6'
+  tag params.sampleid
   publishDir params.outDir + "/variants", mode: 'copy'
 
   input:
@@ -17,8 +17,7 @@ process filter {
       && MQ>=${params.mapqual} \
       && DP4[2] > 0 \
       && DP4[3] > 0 \
-      && DP4[2]/(DP4[2]+DP4[0])>=${params.varthres}\
-      && DP4[3]/(DP4[3]+DP4[1])>=${params.varthres}'\
+      && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}'\
       -g10 \
       -o ${params.sampleid}.filtered.vcf ${vcf}
 
@@ -48,14 +47,14 @@ process filter_snps {
   // filter snps
   // based on params.depth, quality, mapping quality and variant threshold
 
-  tag '6'
+  tag params.sampleid
   publishDir params.outDir + "/variants", mode: 'copy'
 
   input:
   path vcf
 
   output:
-  path ("${params.sampleid}.bcftools.vcf.gz")
+  path ("${params.sampleid}.bcftools.filtered.vcf.gz")
 
   script:
   """
@@ -64,19 +63,18 @@ process filter_snps {
       && FORMAT/DP>${params.depth} \
       && DP4[2] > 0 \
       && DP4[3] > 0 \
-      && DP4[2]/(DP4[2]+DP4[0])>=${params.varthres} \
-      && DP4[3]/(DP4[3]+DP4[1])>=${params.varthres}' \
+      && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
       -Oz \
-      -o ${params.sampleid}.bcftools.vcf.gz ${vcf}
+      -o ${params.sampleid}.bcftools.filtered.vcf.gz ${vcf}
 
-      bcftools index -f ${params.sampleid}.bcftools.vcf.gz
+      bcftools index -f ${params.sampleid}.bcftools.filtered.vcf.gz
     """
 }
 
 process filter_indels {
   // filter indels 
 
-  tag '6b'
+  tag params.sampleid
   publishDir params.outDir + "/variants", mode: 'copy'
 
   input:
@@ -93,8 +91,7 @@ process filter_indels {
       && FORMAT/DP>${params.depth} \
       && DP4[2] > 0 \
       && DP4[3] > 0 \
-      && DP4[2]/(DP4[2]+DP4[0])>=${params.varthres}\
-      && DP4[3]/(DP4[3]+DP4[1])>=${params.varthres}'\
+      && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
       -g10 \
       -O z \
       -o ${params.sampleid}.indels.filtered.vcf  ${vcf}
@@ -106,7 +103,7 @@ process filter_indels {
 process merge_vcf {
   // merge snp and indel vcf files
 
-  tag '6c'
+  tag params.sampleid
   publishDir params.outDir + "/variants", mode: 'copy'
 
   input:
@@ -126,7 +123,7 @@ process merge_vcf {
 process filter_lofreq {
   // based on params.depth, quality, mapping quality and variant threshold
 
-  tag '6'
+  tag params.sampleid
   publishDir params.outDir + "/variants", mode: 'copy'
 
   input:
@@ -137,11 +134,12 @@ process filter_lofreq {
 
   script:
   """
-      lofreq filter -i ${vcf} --only-snvs --print-all \
+      lofreq filter -i ${vcf} --only-snvs \
       --cov-min ${params.depth} \
       --af-min ${params.varthres} \
       --snvqual-thresh ${params.varqual} \
-      --sb-thresh ${params.strandthres} \
+      --sb-mtc fdr \
+      --sb-alpha ${params.strandthres} \
       -o ${params.sampleid}.lofreq.filtered.vcf.gz
 
       bcftools index -f ${params.sampleid}.lofreq.filtered.vcf.gz

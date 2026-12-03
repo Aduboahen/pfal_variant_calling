@@ -6,7 +6,7 @@ process consensus{
   // The input includes the VCF file and a bed file for non-covered regions.
   // The output is a FASTA file with the consensus sequence.
 
-    tag '10'
+    tag params.sampleid
     publishDir params.outDir + "/consensus", mode: 'copy'
 
     input:

@@ -6,7 +6,7 @@ process genome_stats {
     // Genome stats with faCount
     // 4. Number of N
 
-    tag '11'
+    tag params.sampleid
     publishDir params.outDir + '/consensus', mode: 'copy'
 
     input:
