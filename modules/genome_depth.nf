@@ -27,6 +27,7 @@ process MOSDEPTH_AMPSEQ {
     output:
     tuple val(sampleid), path("${sampleid}.mosdepth.*"), emit: mosdepth
     tuple val(sampleid), path("${sampleid}.per-base.*"), emit: per_base
+    tuple val(sampleid), path("${sampleid}.mosdepth.summary.txt"), emit: summary
     tuple val(sampleid), path("${sampleid}.basecount.tsv"), path("${sampleid}.readcount.tsv"), path("${sampleid}.pos_depth.tsv"), emit: amplicon
 
     script:
