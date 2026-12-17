@@ -130,7 +130,8 @@ Profiles:
    - **BCFTOOLS_CALL** (`--skip-indels`, regions from BED, ploidy 1) → **BCFTOOLS_FILTER**; or
    - **LOFREQ_CALL** (`-l` regions) → **LOFREQ_FILTER**.
 5. **SNPEFF_ANN_BCFTOOLS** / **SNPEFF_ANN_LOFREQ** – snpEff annotation (`pfalciparum.68`), VCF-to-TSV conversion with `vcf2table.py`, per-sample CSV and HTML summary.
-6. **MULTIQC** – combined MultiQC report(s) for the QC directory.
+6. **ANNOTATION_POST** – combines per-sample annotation tables into `Annotations_<caller>.annot.csv` (with allele frequency) and builds `Annotations_with_amplicons_<caller>.annot.tsv` by intersecting annotated VCFs with `reference/chrom_location_trunc.csv`.
+7. **MULTIQC** – combined MultiQC report(s) for the QC directory.
 
 ### Whole-genome sequencing (`--sequence_type wgs`)
 
@@ -141,9 +142,10 @@ Profiles:
 5. **Variant calling** – **BCFTOOLS_CALL** → **BCFTOOLS_FILTER**, or **LOFREQ_CALL** → **LOFREQ_FILTER**.
 6. **UBIQUITOUS_VARIANT** and **NON_COVERED_REGIONS** – identify low-coverage regions and uncertain variant positions.
 7. **SNPEFF_ANN_BCFTOOLS** / **SNPEFF_ANN_LOFREQ** – annotation and tables.
-8. **BCFTOOLS_CONSENSUS** – consensus FASTA with low-coverage regions masked and uncertain sites marked.
-9. **FACOUNT** – consensus sequence statistics parsed with `parse_stats.py`.
-10. **MULTIQC** – QC report.
+8. **ANNOTATION_POST** – combines per-sample annotation tables into a single annotation CSV (no amplicon BED input required for WGS).
+9. **BCFTOOLS_CONSENSUS** – consensus FASTA with low-coverage regions masked and uncertain sites marked.
+10. **FACOUNT** – consensus sequence statistics parsed with `parse_stats.py`.
+11. **MULTIQC** – QC report.
 
 A standalone coverage workflow (`sub_workflows/coverage.nf`) runs fastp → BWA → mosdepth without variant calling, then aggregates per-sample coverage/read/base counts across all samples and generates an Excel report (`coverage_report.xlsx`) with mean coverage, read count and base count sheets per amplicon.
 
@@ -155,7 +157,7 @@ With `-o <outdir>`, results are published under the output directory:
 | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `mapping/`       | Sorted BAMs, indexes, `samtools stats`, duplicate-marking metrics (WGS)                                          |
 | `variants/`      | Normalised raw VCFs, filtered VCFs (bcftools or LoFreq) with `.csi` indexes                                      |
-| `annotation/`    | Annotated VCFs and TSV tables from snpEff / `vcf2table.py`                                                       |
+| `annotation/`    | Annotated VCFs/TSVs, combined `Annotations_*.annot.csv`, and `Annotations_with_amplicons_*.annot.tsv` (ampseq) |
 | `QC/`            | fastp JSON/HTML, mosdepth outputs, per-amplicon depth/read/base counts (ampseq), snpEff CSV/HTML, MultiQC reports  |
 | `coverage/`      | Aggregated `coverage.tsv`, `readcount.tsv`, `basecount.tsv` and `coverage_report.xlsx` (coverage workflow) |
 | `consensus/`     | Consensus FASTA and `faCount` statistics (WGS)                                                                   |
@@ -166,7 +168,8 @@ With `-o <outdir>`, results are published under the output directory:
 
 - `scripts/vcf2table.py` / `scripts/vcf2table_gatk.py` – convert annotated VCFs into tabular reports.
 - `scripts/parse_stats.py` - compute coverage from `faCount` statistics.
-- `script/coverage_report.py`	- create coverage report
+- `scripts/coverage_report.py` - create coverage report.
+- `scripts/annotation_post.sh` - standalone version of the post-processing integrated as `ANNOTATION_POST` in both workflows; the amplicon BED step runs only in ampseq.
 
 ## Author
 
