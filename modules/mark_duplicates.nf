@@ -1,21 +1,20 @@
-process mark_duplicates {
-// mark duplicate sequences with picard
-
-    tag params.sampleid
-    publishDir params.outDir + "/mapping", mode: 'copy'
+process PICARD_MARK_DUPLICATES {
+    // Mark duplicate sequences with Picard
+    tag "${sampleid}"
+    publishDir "${params.outDir}/mapping", mode: 'copy'
 
     input:
-        path(bam)
+    tuple val(sampleid), path(bam), path(bam_index)
 
     output:
-        path("${params.sampleid}.markdup.bam", emit: bam)
-        path("${params.sampleid}.markdup.bam.bai", emit: bam_index)
-        path("${params.sampleid}.markdup.stats")
+    tuple val(sampleid), path("${sampleid}.markdup.bam"), path("${sampleid}.markdup.bam.bai"), emit: bam
+    tuple val(sampleid), path("${sampleid}.markdup.stats"), emit: stats
+    tuple val(sampleid), path("${sampleid}.markdup.metrics.txt"), emit: metrics
 
     script:
     """
-    picard MarkDuplicates -I ${bam} -O ${params.sampleid}.markdup.bam -M ${params.sampleid}.metrics.txt
-    samtools index ${params.sampleid}.markdup.bam > ${params.sampleid}.markdup.bam.bai
-    samtools stats ${params.sampleid}.markdup.bam > ${params.sampleid}.markdup.stats
+    picard MarkDuplicates -I ${bam} -O ${sampleid}.markdup.bam -M ${sampleid}.markdup.metrics.txt
+    samtools index ${sampleid}.markdup.bam
+    samtools stats ${sampleid}.markdup.bam > ${sampleid}.markdup.stats
     """
 }
