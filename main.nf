@@ -6,7 +6,7 @@ include { AMPSEQ_VARIANT_CALLING } from './sub_workflows/ampseq'
 include { WGS_VARIANT_CALLING } from './sub_workflows/wgs'
 
 process RUN_PARAMETERS {
-	publishDir params.outDir, mode: 'copy'
+	publishDir workflow.outputDir, mode: 'copy'
 
 	output:
 	path "parameters.txt"
@@ -23,6 +23,8 @@ process RUN_PARAMETERS {
         echo "BWA seed length:\t${params.seed_length}" >> parameters.txt
         echo "BED FILE:\t${params.bedfile}" >> parameters.txt
         echo "REFERENCE:\t${params.reference}" >> parameters.txt
+        echo "WORKFLOW:\t${params.sequence_type}}" >> parameters.txt
+        echo "Variant caller:\t${params.variant_caller}" >> parameters.txt
   """
 }
 
@@ -38,9 +40,7 @@ James Osei-Mensa
 oseimensa@kccr.de
 
 ========Sources===============
-RUNNING ${params.sequence_type} variant calling workflow
 REFERENCE: ${params.reference}
-VARIANT CALLER: ${params.variant_caller}
 
 """
 	)
