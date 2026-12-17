@@ -10,7 +10,7 @@ include { BWA_MEM } from '../modules/mapping'
 include { MOSDEPTH_AMPSEQ } from '../modules/genome_depth'
 include { BCFTOOLS_CALL ; LOFREQ_CALL } from '../modules/variant_calling'
 include { BCFTOOLS_FILTER ; LOFREQ_FILTER } from '../modules/filtering'
-include { SNPEFF_ANN_BCFTOOLS ; SNPEFF_ANN_LOFREQ } from '../modules/annotation'
+include { ANNOTATION_POST ; SNPEFF_ANN_BCFTOOLS ; SNPEFF_ANN_LOFREQ } from '../modules/annotation'
 include { MULTIQC } from '../modules/multiQC'
 
 workflow AMPSEQ_VARIANT_CALLING {
@@ -29,20 +29,33 @@ workflow AMPSEQ_VARIANT_CALLING {
         BCFTOOLS_CALL(BWA_MEM.out.bam)
         BCFTOOLS_FILTER(BCFTOOLS_CALL.out.vcf)
         SNPEFF_ANN_BCFTOOLS(BCFTOOLS_FILTER.out.vcf)
+        ANNOTATION_POST(
+            SNPEFF_ANN_BCFTOOLS.out.table.map { _sampleid, tsv -> tsv }.collect(),
+            SNPEFF_ANN_BCFTOOLS.out.vcf.map { _sampleid, vcf -> vcf }.collect(),
+            file(params.amplicon_bed),
+            "${params.variant_caller}.annot"
+        )
+        def qc_ready = SNPEFF_ANN_BCFTOOLS.out.stats
+            .mix(MOSDEPTH_AMPSEQ.out.mosdepth)
+            .collect()
+        MULTIQC(qc_ready, ["bcftools", "lofreq"])
     }
     else if (params.variant_caller == "lofreq") {
         LOFREQ_CALL(BWA_MEM.out.bam)
         LOFREQ_FILTER(LOFREQ_CALL.out.vcf)
         SNPEFF_ANN_LOFREQ(LOFREQ_FILTER.out.vcf)
+        ANNOTATION_POST(
+            SNPEFF_ANN_LOFREQ.out.table.map { _sampleid, tsv -> tsv }.collect(),
+            SNPEFF_ANN_LOFREQ.out.vcf.map { _sampleid, vcf -> vcf }.collect(),
+            file(params.amplicon_bed),
+            "${params.variant_caller}.annot"
+        )
+        def qc_ready = SNPEFF_ANN_LOFREQ.out.stats
+            .mix(MOSDEPTH_AMPSEQ.out.mosdepth)
+            .collect()
+        MULTIQC(qc_ready, ["bcftools", "lofreq"])
     }
     else {
         error("Invalid variant caller: ${params.variant_caller}. Must be 'bcftools' or 'lofreq'.")
     }
-
-    def qc_ready = SNPEFF_ANN_BCFTOOLS.out.stats
-        .mix(SNPEFF_ANN_LOFREQ.out.stats)
-        .mix(MOSDEPTH_AMPSEQ.out.mosdepth)
-        .collect()
-
-    MULTIQC(qc_ready, ["bcftools", "lofreq"])
 }
