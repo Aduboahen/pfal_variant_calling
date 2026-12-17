@@ -1,7 +1,7 @@
 process FASTP {
     // Clean reads (adapter and read length filter) with fastp
     tag "${sampleid}"
-    publishDir "${params.outDir}/QC", mode: 'copy', pattern: "*.{json,html}"
+    publishDir "${workflow.outputDir}/QC", mode: 'copy', pattern: "*.{json,html}"
     stageInMode 'link'
 
     input:

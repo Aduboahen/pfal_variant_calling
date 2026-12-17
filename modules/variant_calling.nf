@@ -1,7 +1,7 @@
 process BCFTOOLS_CALL {
     // Call variants with bcftools for WGS and amplicon sequencing
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(bam), path(bam_index)
@@ -25,7 +25,7 @@ process BCFTOOLS_CALL {
 process LOFREQ_CALL {
     // Call variants with LoFreq for WGS and amplicon sequencing
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(bam), path(bam_index)

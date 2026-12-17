@@ -1,6 +1,6 @@
 process MULTIQC {
     // Generate MultiQC report(s) from the QC output directory
-    publishDir "${params.outDir}/QC", mode: 'copy'
+    publishDir "${workflow.outputDir}/QC", mode: 'copy'
 
     input:
     val qc_ready
@@ -14,7 +14,7 @@ process MULTIQC {
     def qc_count = qc_ready instanceof Iterable ? qc_ready.size() : 1
     def multiqc_cmds = callers
         .collect { caller ->
-            "multiqc --force ${params.outDir}/QC --filename ${caller}.multiqc.html --outdir ."
+            "multiqc --force ${workflow.outputDir}/QC --filename ${caller}.multiqc.html --outdir ."
         }
         .join('\n')
     """

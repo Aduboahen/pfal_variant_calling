@@ -1,8 +1,8 @@
 process SNPEFF_ANN_BCFTOOLS {
     // Annotate bcftools variants with snpEff and convert to a table
     tag "${sampleid}"
-    publishDir "${params.outDir}/annotation", mode: 'copy', pattern: "*.annot.{vcf,tsv}"
-    publishDir "${params.outDir}/QC", mode: 'copy', pattern: "*.{csv,html}"
+    publishDir "${workflow.outputDir}/annotation", mode: 'copy', pattern: "*.annot.{vcf,tsv}"
+    publishDir "${workflow.outputDir}/QC", mode: 'copy', pattern: "*.{csv,html}"
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)
@@ -27,8 +27,8 @@ process SNPEFF_ANN_BCFTOOLS {
 process SNPEFF_ANN_LOFREQ {
     // Annotate LoFreq variants with snpEff and convert to a table
     tag "${sampleid}"
-    publishDir "${params.outDir}/annotation", mode: 'copy', pattern: "*.annot.{vcf,tsv}"
-    publishDir "${params.outDir}/QC", mode: 'copy', pattern: "*.{csv,html}"
+    publishDir "${workflow.outputDir}/annotation", mode: 'copy', pattern: "*.annot.{vcf,tsv}"
+    publishDir "${workflow.outputDir}/QC", mode: 'copy', pattern: "*.{csv,html}"
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)

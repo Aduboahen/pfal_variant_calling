@@ -1,7 +1,7 @@
 process UBIQUITOUS_VARIANT {
     // Find variants with uncertain support so they can be masked in the consensus sequence
     tag "${sampleid}"
-    publishDir "${params.outDir}/uncovered", mode: 'copy'
+    publishDir "${workflow.outputDir}/uncovered", mode: 'copy'
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)
@@ -22,7 +22,7 @@ process UBIQUITOUS_VARIANT {
 process NON_COVERED_REGIONS {
     // Identify low-coverage regions and subtract variant positions
     tag "${sampleid}"
-    publishDir "${params.outDir}/uncovered", mode: 'copy'
+    publishDir "${workflow.outputDir}/uncovered", mode: 'copy'
 
     input:
     tuple val(sampleid), path(bam), path(bam_index), path(vcf), path(vcf_index)

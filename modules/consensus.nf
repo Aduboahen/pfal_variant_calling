@@ -1,7 +1,7 @@
 process BCFTOOLS_CONSENSUS {
     // Generate a consensus FASTA from variants and a non-covered regions mask
     tag "${sampleid}"
-    publishDir "${params.outDir}/consensus", mode: 'copy'
+    publishDir "${workflow.outputDir}/consensus", mode: 'copy'
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index), path(noncov)

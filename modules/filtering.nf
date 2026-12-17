@@ -1,7 +1,7 @@
 process BCFTOOLS_FILTER {
     // Filter WGS variants based on depth, quality, mapping quality and variant threshold
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)
@@ -20,7 +20,7 @@ process BCFTOOLS_FILTER {
 process BCFTOOLS_FILTER_SNPS {
     // Filter SNP variants based on depth, quality, mapping quality and variant threshold
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)
@@ -39,7 +39,7 @@ process BCFTOOLS_FILTER_SNPS {
 process BCFTOOLS_FILTER_INDELS {
     // Filter indel variants based on depth, quality, mapping quality and variant threshold
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)
@@ -58,7 +58,7 @@ process BCFTOOLS_FILTER_INDELS {
 process BCFTOOLS_MERGE {
     // Merge SNP and indel VCF files
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(snps), path(snps_index), path(indels), path(indels_index)
@@ -77,7 +77,7 @@ process BCFTOOLS_MERGE {
 process LOFREQ_FILTER {
     // Filter LoFreq variants
     tag "${sampleid}"
-    publishDir "${params.outDir}/variants", mode: 'copy'
+    publishDir "${workflow.outputDir}/variants", mode: 'copy'
 
     input:
     tuple val(sampleid), path(vcf), path(vcf_index)

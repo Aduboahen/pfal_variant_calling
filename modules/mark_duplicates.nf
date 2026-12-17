@@ -1,7 +1,7 @@
 process PICARD_MARK_DUPLICATES {
     // Mark duplicate sequences with Picard
     tag "${sampleid}"
-    publishDir "${params.outDir}/mapping", mode: 'copy'
+    publishDir "${workflow.outputDir}/mapping", mode: 'copy'
 
     input:
     tuple val(sampleid), path(bam), path(bam_index)

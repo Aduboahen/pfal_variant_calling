@@ -1,7 +1,7 @@
 process MOSDEPTH_WGS {
     // Genome depth with mosdepth
     tag "${sampleid}"
-    publishDir "${params.outDir}/QC", mode: 'copy'
+    publishDir "${workflow.outputDir}/QC", mode: 'copy'
 
     input:
     tuple val(sampleid), path(bam), path(bam_index)
@@ -19,7 +19,7 @@ process MOSDEPTH_WGS {
 process MOSDEPTH_AMPSEQ {
     // Genome depth with mosdepth and amplicon-level coverage summaries
     tag "${sampleid}"
-    publishDir "${params.outDir}/QC", mode: 'copy'
+    publishDir "${workflow.outputDir}/QC", mode: 'copy'
 
     input:
     tuple val(sampleid), path(bam), path(bam_index)

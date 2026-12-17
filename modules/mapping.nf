@@ -1,7 +1,7 @@
 process BWA_MEM {
     // Map reads to reference and output sorted BAM files for WGS and amplicon sequencing
     tag "${sampleid}"
-    publishDir "${params.outDir}/mapping", mode: 'copy'
+    publishDir "${workflow.outputDir}/mapping", mode: 'copy'
 
     input:
     tuple val(sampleid), path(read1), path(read2), path(merged)

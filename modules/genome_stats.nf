@@ -1,7 +1,7 @@
 process FACOUNT {
     // Generate consensus sequence statistics with faCount
     tag "${sampleid}"
-    publishDir "${params.outDir}/consensus", mode: 'copy'
+    publishDir "${workflow.outputDir}/consensus", mode: 'copy'
 
     input:
     tuple val(sampleid), path(fasta)
