@@ -17,7 +17,7 @@ include { MULTIQC } from '../modules/multiQC'
 
 process RUN_PARAMETERS {
   // Generate a parameters file that includes the operational parameters used in the workflow
-  publishDir params.outDir, mode: 'copy'
+  publishDir workflow.outputDir, mode: 'copy'
 
   output:
   path "parameters.txt"
