@@ -151,21 +151,22 @@ A standalone coverage workflow (`sub_workflows/coverage.nf`) runs fastp → BWA 
 
 With `-o <outdir>`, results are published under the output directory:
 
-| Path               | Contents                                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `mapping/`       | Sorted BAMs, indexes, `samtools stats`, duplicate-marking metrics (WGS)                                         |
-| `variants/`      | Normalised raw VCFs, filtered VCFs (bcftools or LoFreq) with `.csi` indexes                                     |
-| `annotation/`    | Annotated VCFs and TSV tables from snpEff / `vcf2table.py`                                                      |
-| `QC/`            | fastp JSON/HTML, mosdepth outputs, per-amplicon depth/read/base counts (ampseq), snpEff CSV/HTML, MultiQC reports |
-| `coverage/`      | Aggregated `coverage.tsv`, `readcount.tsv`, `basecount.tsv` and `coverage_report.xlsx` (coverage workflow)      |
-| `consensus/`     | Consensus FASTA and `faCount` statistics (WGS)                                                                  |
-| `uncovered/`     | Non-covered region and ubiquitous-variant BED files (WGS)                                                         |
-| `pipeline_info/` | Nextflow `report.html` and `trace.html`                                                                       |
+| Path               | Contents                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `mapping/`       | Sorted BAMs, indexes, `samtools stats`, duplicate-marking metrics (WGS)                                          |
+| `variants/`      | Normalised raw VCFs, filtered VCFs (bcftools or LoFreq) with `.csi` indexes                                      |
+| `annotation/`    | Annotated VCFs and TSV tables from snpEff / `vcf2table.py`                                                       |
+| `QC/`            | fastp JSON/HTML, mosdepth outputs, per-amplicon depth/read/base counts (ampseq), snpEff CSV/HTML, MultiQC reports  |
+| `coverage/`      | Aggregated `coverage.tsv`, `readcount.tsv`, `basecount.tsv` and `coverage_report.xlsx` (coverage workflow) |
+| `consensus/`     | Consensus FASTA and `faCount` statistics (WGS)                                                                   |
+| `uncovered/`     | Non-covered region and ubiquitous-variant BED files (WGS)                                                          |
+| `pipeline_info/` | Nextflow `report.html` and `trace.html`                                                                        |
 
 ## Helper scripts
 
 - `scripts/vcf2table.py` / `scripts/vcf2table_gatk.py` – convert annotated VCFs into tabular reports.
-- `scripts/parse_stats.py` – compute coverage from `faCount` statistics.
+- `scripts/parse_stats.py` - compute coverage from `faCount` statistics.
+- `script/coverage_report.py`	- create coverage report
 
 ## Author
 
