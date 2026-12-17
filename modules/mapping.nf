@@ -1,62 +1,54 @@
-process mapping {
-    // map reads to reference and output sorted bam files
-    // for wgs
-
-    tag params.sampleid
-    publishDir params.outDir + '/mapping', mode: 'copy'
+process BWA_MEM {
+    // Map reads to reference and output sorted BAM files for WGS
+    tag "${sampleid}"
+    publishDir "${params.outDir}/mapping", mode: 'copy'
 
     input:
-      path(trimmed1)
-      path(trimmed2)
-      path(merged)
+    tuple val(sampleid), path(read1), path(read2), path(merged)
 
     output:
-      path("${params.sampleid}.bam"), emit: bam
-      path("${params.sampleid}.bam.bai"), emit: bam_index
-      path("${params.sampleid}.stats")
+    tuple val(sampleid), path("${sampleid}.bam"), path("${sampleid}.bam.bai"), emit: bam
+    tuple val(sampleid), path("${sampleid}.stats"), emit: stats
 
     script:
+    """
+    bwa mem -M -k 10 -t ${params.threads} -R '@RG\\tID:${sampleid}\\tSM:${sampleid}\\tPL:ILLUMINA' ${params.reference} ${merged} \
+      | samtools sort -T temp -O bam -o ${sampleid}.long.bam
 
-      """
-        bwa mem -M -k 10 -t ${params.threads} ${params.reference} ${merged} | samtools sort -T temp -O bam -o ${params.sampleid}.long.bam
+    bwa mem -M -k 10 -t ${params.threads} -R '@RG\\tID:${sampleid}\\tSM:${sampleid}\\tPL:ILLUMINA' ${params.reference} ${read1} ${read2} \
+      | samtools sort -T temp -O bam -o ${sampleid}.short.bam
 
-        bwa mem -M -k 10 -t ${params.threads} ${params.reference} ${trimmed1} ${trimmed2} | samtools sort -T temp -O bam -o ${params.sampleid}.short.bam
-
-        samtools merge ${params.sampleid}.merged.bam ${params.sampleid}.long.bam ${params.sampleid}.short.bam
-
-        samtools sort ${params.sampleid}.merged.bam -@ ${params.threads} -o ${params.sampleid}.bam
-
-        samtools index ${params.sampleid}.bam > ${params.sampleid}.bam.bai
-
-        samtools stats ${params.sampleid}.bam > ${params.sampleid}.stats
-      """
+    samtools merge ${sampleid}.merged.bam ${sampleid}.long.bam ${sampleid}.short.bam
+    samtools sort ${sampleid}.merged.bam -@ ${params.threads} -o ${sampleid}.bam
+    samtools index ${sampleid}.bam
+    samtools stats ${sampleid}.bam > ${sampleid}.stats
+    """
 }
 
-process mapping_ampseq {
-    // map reads to reference and output sorted bam files
-    // for ampseq
-
-    tag params.sampleid
-    publishDir params.outDir + '/mapping', mode: 'copy'
+process BWA_MEM_AMPSEQ {
+    // Map reads to reference and output sorted BAM files for amplicon sequencing
+    tag "${sampleid}"
+    publishDir "${params.outDir}/mapping", mode: 'copy'
 
     input:
-      tuple val(params.sampleid), path(reads)
+    tuple val(sampleid), path(read1), path(read2), path(merged)
 
     output:
-      path("${params.sampleid}.bam"), emit: bam
-      path("${params.sampleid}.bam.bai"), emit: bam_index
-      path("${params.sampleid}.stats")
-    // path("${params.sampleid}.full.bam")
+    tuple val(sampleid), path("${sampleid}.bam"), path("${sampleid}.bam.bai"), emit: bam
+    tuple val(sampleid), path("${sampleid}.stats"), emit: stats
 
     script:
-      def (read1, read2) = reads
-      """
-        bwa mem -t ${params.threads} ${params.reference} ${read1} ${read2} | samtools sort -T temp -O bam -o ${params.sampleid}.full.bam
+    """
+    bwa mem -t ${params.threads} -R '@RG\\tID:${sampleid}\\tSM:${sampleid}\\tPL:ILLUMINA' ${params.reference} ${merged} \
+      | samtools sort -T temp -O bam -o ${sampleid}.long.bam
 
-        samtools view -L ${params.bedfile} ${params.sampleid}.full.bam -o ${params.sampleid}.bam
+    bwa mem -t ${params.threads} -R '@RG\\tID:${sampleid}\\tSM:${sampleid}\\tPL:ILLUMINA' ${params.reference} ${read1} ${read2} \
+      | samtools sort -T temp -O bam -o ${sampleid}.short.bam
 
-        samtools index ${params.sampleid}.bam > ${params.sampleid}.bam.bai
-
-        samtools stats ${params.sampleid}.bam > ${params.sampleid}.stats
-      """
+    samtools merge ${sampleid}.merged.bam ${sampleid}.long.bam ${sampleid}.short.bam
+    samtools view -L ${params.bedfile} ${sampleid}.merged.bam -o ${sampleid}.bam
+    samtools sort ${sampleid}.merged.bam -@ ${params.threads} -o ${sampleid}.bam
+    samtools index ${sampleid}.bam
+    samtools stats ${sampleid}.bam > ${sampleid}.stats
+    """
 }
