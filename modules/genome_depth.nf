@@ -1,40 +1,39 @@
-process genome_depth {
-    // Genome depth with mosdepth 
-
-    tag params.sampleid
-    publishDir params.outDir + '/QC', mode: 'copy'
+process MOSDEPTH_WGS {
+    // Genome depth with mosdepth
+    tag "${sampleid}"
+    publishDir "${params.outDir}/QC", mode: 'copy'
 
     input:
-      path(bam)
-      path(bam_index)
+    tuple val(sampleid), path(bam), path(bam_index)
 
     output:
-      path "${params.sampleid}*"
+    tuple val(sampleid), path("${sampleid}.mosdepth.*"), emit: mosdepth
+    tuple val(sampleid), path("${sampleid}.per-base.*"), emit: per_base
 
     script:
     """
-      mosdepth --threads ${params.threads} ${params.sampleid} ${bam}
+    mosdepth --threads ${params.threads} ${sampleid} ${bam}
     """
 }
 
-process genome_depth_ampseq {
-    // Genome depth with mosdepth 
-
-    tag params.sampleid
-    publishDir params.outDir + '/QC', mode: 'copy'
+process MOSDEPTH_AMPSEQ {
+    // Genome depth with mosdepth and amplicon-level coverage summaries
+    tag "${sampleid}"
+    publishDir "${params.outDir}/QC", mode: 'copy'
 
     input:
-      path(bam)
-      path(bam_index)
+    tuple val(sampleid), path(bam), path(bam_index)
 
     output:
-      path "${params.sampleid}*"
+    tuple val(sampleid), path("${sampleid}.mosdepth.*"), emit: mosdepth
+    tuple val(sampleid), path("${sampleid}.per-base.*"), emit: per_base
+    tuple val(sampleid), path("${sampleid}.basecount.tsv"), path("${sampleid}.readcount.tsv"), path("${sampleid}.pos_depth.tsv"), emit: amplicon
 
     script:
     """
-      mosdepth --threads ${params.threads} ${params.sampleid} ${bam}
-      samtools bedcov ${params.bedfile} ${bam} > ${params.sampleid}.basecount.tsv
-      hts_nim_tools count-reads ${params.bedfile} ${params.sampleid}.bam > ${params.sampleid}.readcount.tsv
-      samtools depth -aa -b ${params.bedfile} ${params.sampleid}.bam > ${params.sampleid}.pos_depth.tsv
+    mosdepth --threads ${params.threads} ${sampleid} ${bam}
+    samtools bedcov ${params.bedfile} ${bam} > ${sampleid}.basecount.tsv
+    hts_nim_tools count-reads ${params.bedfile} ${bam} > ${sampleid}.readcount.tsv
+    samtools depth -aa -b ${params.bedfile} ${bam} > ${sampleid}.pos_depth.tsv
     """
 }
