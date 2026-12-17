@@ -56,3 +56,5 @@ data/
 *.pdf
 reference/
 rc_script/
+group_pos_counts.py
+extract_allele_counts.py
