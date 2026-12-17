@@ -1,23 +1,17 @@
-process genome_stats {
-    // This process will generate a file with the following stats:
-    // 1. Number of sequences
-    // 2. Total length
-    // 3. GC content
-    // Genome stats with faCount
-    // 4. Number of N
-
-    tag params.sampleid
-    publishDir params.outDir + '/consensus', mode: 'copy'
+process FACOUNT {
+    // Generate consensus sequence statistics with faCount
+    tag "${sampleid}"
+    publishDir "${params.outDir}/consensus", mode: 'copy'
 
     input:
-        path(fasta)
+    tuple val(sampleid), path(fasta)
 
     output:
-        path("${params.sampleid}.stats.txt")
+    tuple val(sampleid), path("${sampleid}.stats.txt"), emit: stats
 
     script:
-        """
-        faCount ${fasta} > ${params.sampleid}.stats.txt
-        ${params.parse_stats} --stats ${params.sampleid}.stats.txt
-        """
+    """
+    faCount ${fasta} > ${sampleid}.stats.txt
+    ${params.parse_stats} --stats ${sampleid}.stats.txt
+    """
 }
