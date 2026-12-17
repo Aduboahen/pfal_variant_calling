@@ -33,25 +33,15 @@ workflow {
 		"""
 P. falciparum variant calling
 
-========Sources===============
-cwd       : ${projectDir}
-reads     : ${params.reads}
-outDir    : ${params.outDir}
-threads   : ${params.threads}
-
-=======Variant filters========
-variant quality   : ${params.varqual}
-variant threshold : ${params.varthres}
-variant depth     : ${params.depth}
-mapping quality   : ${params.mapqual}
-
-=======Reference=======
-reference : ${params.reference}
-bedfile   : ${params.bedfile}
-
 =======Author=======
 James Osei-Mensa
 oseimensa@kccr.de
+
+========Sources===============
+RUNNING ${params.sequence_type} variant calling workflow
+REFERENCE: ${params.reference}
+VARIANT CALLER: ${params.variant_caller}
+
 """
 	)
 
