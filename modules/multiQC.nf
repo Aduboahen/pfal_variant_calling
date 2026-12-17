@@ -1,24 +1,24 @@
-process multiQC {
-  // MultiQC report generation
-  // This process generates a MultiQC report from the output of various tools
-  // used in the workflow. It collects the results from different processes and
-  // creates a comprehensive report in the specified output directory.
-  // The report includes information from tools like BCFtools, SnpEff, and
-  // Mosdepth, providing an overview of the quality control metrics and
-  // statistics for the variant calling process.
+process MULTIQC {
+    // Generate MultiQC report(s) from the QC output directory
+    publishDir "${params.outDir}/QC", mode: 'copy'
 
-  tag '10'
-  publishDir params.outDir + '/QC', mode: 'copy'
+    input:
+    val qc_ready
+    val variant_callers
 
-  input:
-    path(snpEffStats)
+    output:
+    path "*.multiqc.html", emit: report
 
-  output:
-    path "*"
-    path(".command.*")
-
-  script:
-        """
-        multiqc ${params.outDir}/QC
-        """
+    script:
+    def callers = variant_callers instanceof List ? variant_callers : [variant_callers]
+    def qc_count = qc_ready instanceof Iterable ? qc_ready.size() : 1
+    def multiqc_cmds = callers
+        .collect { caller ->
+            "multiqc --force ${params.outDir}/QC --filename ${caller}.multiqc.html --outdir ."
+        }
+        .join('\n')
+    """
+    # MultiQC barrier received ${qc_count} completed QC outputs
+    ${multiqc_cmds}
+    """
 }
