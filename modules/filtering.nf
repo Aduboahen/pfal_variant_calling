@@ -1,147 +1,99 @@
-process filter {
-  // based on params.depth, quality, mapping quality and variant threshold
+process BCFTOOLS_FILTER {
+    // Filter WGS variants based on depth, quality, mapping quality and variant threshold
+    tag "${sampleid}"
+    publishDir "${params.outDir}/variants", mode: 'copy'
 
-  tag params.sampleid
-  publishDir params.outDir + "/variants", mode: 'copy'
+    input:
+    tuple val(sampleid), path(vcf), path(vcf_index)
 
-  input:
-  path vcf
+    output:
+    tuple val(sampleid), path("${sampleid}.bcftools.filtered.vcf.gz"), path("${sampleid}.bcftools.filtered.vcf.gz.csi"), emit: vcf
 
-  output:
-  path ("${params.sampleid}.vcf"), emit: snps
-
-  script:
-  """
-      bcftools filter -i 'QUAL>=${params.varqual} \
-      && FORMAT/DP>${params.depth} \
-      && MQ>=${params.mapqual} \
-      && DP4[2] > 0 \
-      && DP4[3] > 0 \
-      && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}'\
-      -g10 \
-      -o ${params.sampleid}.filtered.vcf ${vcf}
-
-
-      # zcat ${params.sampleid}.filtered.vcf | sed -e 's/Pf3D7_01_v3/1/g;\
-      # s/Pf3D7_02_v3/2/g; \
-      # s/Pf3D7_03_v3/3/g; \
-      # s/Pf3D7_04_v3/4/g; \
-      # s/Pf3D7_05_v3/5/g; \
-      # s/Pf3D7_06_v3/6/g; \
-      # s/Pf3D7_07_v3/7/g; \
-      # s/Pf3D7_08_v3/8/g; \
-      # s/Pf3D7_09_v3/9/g; \
-      # s/Pf3D7_10_v3/10/g; \
-      # s/Pf3D7_11_v3/11/g; \
-      # s/Pf3D7_12_v3/12/g; \
-      # s/Pf3D7_13_v3/13/g; \
-      # s/Pf3D7_14_v3/14/g; \
-			# /Pf3D7_API_v3/d; \
-      # /Pf3D7_MIT_v3/d' | bgzip > ${params.sampleid}.vcf
-
-      bcftools index -f ${params.sampleid}.vcf -o ${params.sampleid}.vcf.csi
+    script:
+    """
+    bcftools filter -i 'QUAL>=${params.varqual} && FORMAT/DP>${params.depth} && MQ>=${params.mapqual} && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
+      -g10 -Oz -o ${sampleid}.bcftools.filtered.vcf.gz ${vcf}
+    bcftools index -f ${sampleid}.bcftools.filtered.vcf.gz
     """
 }
 
-process filter_snps {
-  // filter snps
-  // based on params.depth, quality, mapping quality and variant threshold
+process BCFTOOLS_FILTER_SNPS {
+    // Filter SNP variants based on depth, quality, mapping quality and variant threshold
+    tag "${sampleid}"
+    publishDir "${params.outDir}/variants", mode: 'copy'
 
-  tag params.sampleid
-  publishDir params.outDir + "/variants", mode: 'copy'
+    input:
+    tuple val(sampleid), path(vcf), path(vcf_index)
 
-  input:
-  path vcf
+    output:
+    tuple val(sampleid), path("${sampleid}.bcftools.snps.vcf.gz"), path("${sampleid}.bcftools.snps.vcf.gz.csi"), emit: vcf
 
-  output:
-  path ("${params.sampleid}.bcftools.filtered.vcf.gz")
-
-  script:
-  """
-      bcftools filter -i 'type="snp" \
-      && QUAL>=${params.varqual} \
-      && FORMAT/DP>${params.depth} \
-      && DP4[2] > 0 \
-      && DP4[3] > 0 \
-      && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
-      -Oz \
-      -o ${params.sampleid}.bcftools.filtered.vcf.gz ${vcf}
-
-      bcftools index -f ${params.sampleid}.bcftools.filtered.vcf.gz
+    script:
+    """
+    bcftools filter -i 'type="snp" && QUAL>=${params.varqual} && FORMAT/DP>${params.depth} && DP4[2]>0 && DP4[3]>0 && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
+      -Oz -o ${sampleid}.bcftools.snps.vcf.gz ${vcf}
+    bcftools index -f ${sampleid}.bcftools.snps.vcf.gz
     """
 }
 
-process filter_indels {
-  // filter indels 
+process BCFTOOLS_FILTER_INDELS {
+    // Filter indel variants based on depth, quality, mapping quality and variant threshold
+    tag "${sampleid}"
+    publishDir "${params.outDir}/variants", mode: 'copy'
 
-  tag params.sampleid
-  publishDir params.outDir + "/variants", mode: 'copy'
+    input:
+    tuple val(sampleid), path(vcf), path(vcf_index)
 
-  input:
-  path vcf
+    output:
+    tuple val(sampleid), path("${sampleid}.bcftools.indels.vcf.gz"), path("${sampleid}.bcftools.indels.vcf.gz.csi"), emit: vcf
 
-  output:
-  path ("${params.sampleid}.indels.vcf"), emit: indels
-  path ("${params.sampleid}.indels.vcf.csi"), emit: indels_index
-
-  script:
-  """
-      bcftools filter -i 'type="indel"\
-      && QUAL>=${params.varqual} \
-      && FORMAT/DP>${params.depth} \
-      && DP4[2] > 0 \
-      && DP4[3] > 0 \
-      && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
-      -g10 \
-      -O z \
-      -o ${params.sampleid}.indels.filtered.vcf  ${vcf}
-
-      bcftools index -f ${params.sampleid}.indels.vcf -o ${params.sampleid}.indels.vcf.csi
+    script:
+    """
+    bcftools filter -i 'type="indel" && QUAL>=${params.varqual} && FORMAT/DP>${params.depth} && DP4[2]>0 && DP4[3]>0 && (DP4[2]+DP4[3])/(DP4[0]+DP4[1]+DP4[2]+DP4[3])>=${params.varthres}' \
+      -g10 -Oz -o ${sampleid}.bcftools.indels.vcf.gz ${vcf}
+    bcftools index -f ${sampleid}.bcftools.indels.vcf.gz
     """
 }
 
-process merge_vcf {
-  // merge snp and indel vcf files
+process BCFTOOLS_MERGE {
+    // Merge SNP and indel VCF files
+    tag "${sampleid}"
+    publishDir "${params.outDir}/variants", mode: 'copy'
 
-  tag params.sampleid
-  publishDir params.outDir + "/variants", mode: 'copy'
+    input:
+    tuple val(sampleid), path(snps), path(snps_index), path(indels), path(indels_index)
 
-  input:
-  path snps
-  path indels
-  path snps_index
-  path indels_index
+    output:
+    tuple val(sampleid), path("${sampleid}.bcftools.merged.vcf.gz"), path("${sampleid}.bcftools.merged.vcf.gz.csi"), emit: vcf
 
-  output:
-  path "${params.sampleid}.merged.vcf"
-
-  script:
-  """
-      bcftools merge --threads ${params.threads} -O z -o ${params.sampleid}.merged.vcf ${snps} ${indels}
+    script:
+    """
+    bcftools concat --allow-overlaps -Ou ${snps} ${indels} \
+      | bcftools sort -Oz -o ${sampleid}.bcftools.merged.vcf.gz
+    bcftools index -f ${sampleid}.bcftools.merged.vcf.gz
     """
 }
-process filter_lofreq {
-  // based on params.depth, quality, mapping quality and variant threshold
 
-  tag params.sampleid
-  publishDir params.outDir + "/variants", mode: 'copy'
+process LOFREQ_FILTER {
+    // Filter LoFreq variants
+    tag "${sampleid}"
+    publishDir "${params.outDir}/variants", mode: 'copy'
 
-  input:
-  path vcf
+    input:
+    tuple val(sampleid), path(vcf), path(vcf_index)
 
-  output:
-  path "${params.sampleid}.lofreq.filtered.vcf.gz"
+    output:
+    tuple val(sampleid), path("${sampleid}.lofreq.filtered.vcf.gz"), path("${sampleid}.lofreq.filtered.vcf.gz.csi"), emit: vcf
 
-  script:
-  """
-      lofreq filter -i ${vcf} --only-snvs \
+    script:
+    """
+    lofreq filter -i ${vcf} --only-snvs \
       --cov-min ${params.depth} \
       --af-min ${params.varthres} \
       --snvqual-thresh ${params.varqual} \
       --sb-mtc fdr \
       --sb-alpha ${params.strandthres} \
-      -o ${params.sampleid}.lofreq.filtered.vcf.gz
-
-      bcftools index -f ${params.sampleid}.lofreq.filtered.vcf.gz
+      -o ${sampleid}.lofreq.filtered.vcf.gz
+    bcftools index -f ${sampleid}.lofreq.filtered.vcf.gz
     """
 }
