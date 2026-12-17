@@ -1,0 +1,68 @@
+#!/usr/bin/env nextflow
+
+nextflow.enable.dsl = 2
+
+params.sequence_type = "wgs"
+
+include { FASTP } from '../modules/clean_reads'
+include { BWA_MEM } from '../modules/mapping'
+include { PICARD_MARK_DUPLICATES } from '../modules/mark_duplicates'
+include { MOSDEPTH_WGS } from '../modules/genome_depth'
+include { BCFTOOLS_CALL ; LOFREQ_CALL } from '../modules/variant_calling'
+include { BCFTOOLS_FILTER ; BCFTOOLS_FILTER_SNPS ; BCFTOOLS_FILTER_INDELS ; BCFTOOLS_MERGE ; LOFREQ_FILTER } from '../modules/filtering'
+include { UBIQUITOUS_VARIANT ; NON_COVERED_REGIONS ; UBIQUITOUS_VARIANT as UBIQUITOUS_VARIANT_BCFTOOLS ; NON_COVERED_REGIONS as NON_COVERED_REGIONS_BCFTOOLS } from '../modules/non_covered_regions'
+include { SNPEFF_ANN_BCFTOOLS ; SNPEFF_ANN_LOFREQ } from '../modules/annotation'
+include { BCFTOOLS_CONSENSUS } from '../modules/consensus'
+include { FACOUNT } from '../modules/genome_stats'
+include { MULTIQC } from '../modules/multiQC'
+
+
+process RUN_PARAMETERS {
+    // Generate a parameters file that includes the operational parameters used in the workflow
+    publishDir params.outDir, mode: 'copy'
+
+    output:
+    path "parameters.txt"
+
+    script:
+    """
+    echo "Parameter\tValue" > parameters.txt
+    echo "Mapping quality:\t>=${params.mapqual}" >> parameters.txt
+    echo "Mutation frequency:\t>=${params.varthres}" >> parameters.txt
+    echo "Variant quality:\t>${params.varqual}" >> parameters.txt
+    echo "Minimum sequence depth:\t${params.depth}" >> parameters.txt
+    echo "Minimum strand bias score:\t${params.strandthres}" >> parameters.txt
+    echo "BWA seed length:\t${params.seed_length}" >> parameters.txt
+    """
+}
+
+workflow WGS_VARIANT_CALLING {
+
+    reads_ch = channel.fromFilePairs(params.reads)
+        .ifEmpty { error("No such files") }
+
+    FASTP(reads_ch)
+    BWA_MEM(FASTP.out.reads)
+    PICARD_MARK_DUPLICATES(BWA_MEM.out.bam)
+    MOSDEPTH_WGS(PICARD_MARK_DUPLICATES.out.bam)
+    BCFTOOLS_CALL(PICARD_MARK_DUPLICATES.out.bam)
+    BCFTOOLS_FILTER(BCFTOOLS_CALL.out.vcf)
+    UBIQUITOUS_VARIANT_BCFTOOLS(BCFTOOLS_FILTER.out.vcf)
+    NON_COVERED_REGIONS_BCFTOOLS(PICARD_MARK_DUPLICATES.out.bam.join(BCFTOOLS_FILTER.out.vcf))
+    SNPEFF_ANN_BCFTOOLS(BCFTOOLS_FILTER.out.vcf)
+    LOFREQ_CALL(PICARD_MARK_DUPLICATES.out.bam)
+    LOFREQ_FILTER(LOFREQ_CALL.out.vcf)
+    UBIQUITOUS_VARIANT(LOFREQ_FILTER.out.vcf)
+    NON_COVERED_REGIONS(PICARD_MARK_DUPLICATES.out.bam.join(LOFREQ_FILTER.out.vcf))
+    SNPEFF_ANN_LOFREQ(LOFREQ_FILTER.out.vcf)
+    BCFTOOLS_CONSENSUS(LOFREQ_CALL.out.vcf.join(NON_COVERED_REGIONS.out.bed))
+    FACOUNT(BCFTOOLS_CONSENSUS.out.fasta)
+    RUN_PARAMETERS()
+
+    def qc_ready = SNPEFF_ANN_LOFREQ.out.stats
+        .mix(MOSDEPTH_WGS.out.mosdepth)
+        .mix(BCFTOOLS_CALL.out.vcf)
+        .collect()
+
+    MULTIQC(qc_ready, ["lofreq"])
+}
