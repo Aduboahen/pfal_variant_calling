@@ -28,7 +28,7 @@ for file in *readcount.tsv; do
 	
 	# Print the sample ID and the contents of the file
 	# FS=OFS sets the field separator to tab
-	awk -v id="${sid}" 'BEGIN { FS=OFS="\t" } { print $0, id }' "$file" >> ./results/readcount.tsv
+	awk -v id="${sid}" 'BEGIN { FS=OFS="\t" } NF == 5 { print $1, $2, $3, $5, id; next } { print $0, id }' "$file" >> ./results/readcount.tsv
 done
 
 # Concatenate all *_reads_hnt.tsv files
@@ -46,7 +46,7 @@ for file in *basecount.tsv; do
 	
 	# Print the sample ID and the contents of the file
 	# FS=OFS sets the field separator to tab
-	awk -v id="${sid}" 'BEGIN { FS=OFS="\t" } { print $0, id }' "$file" >> ./results/basecount.tsv
+	awk -v id="${sid}" 'BEGIN { FS=OFS="\t" } NF == 5 { print $1, $2, $3, $5, id; next } { print $0, id }' "$file" >> ./results/basecount.tsv
 done
 
 # Concatenate all *_reads_sm.tsv files
